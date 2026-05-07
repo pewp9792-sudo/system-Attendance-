@@ -1,0 +1,281 @@
+
+    :root {
+      --primary: #3b4f6b;
+      --primary-light: #5b7aa3;
+      --green: #2b7a4b;
+      --red: #c13535;
+      --amber: #f59e0b;
+      --muted: #6c7a91;
+      --border: #eef2f8;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #eef2f8 0%, #e0e8f0 100%);
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+    .app {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 2rem;
+      box-shadow: 0 25px 45px -12px rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+    /* Auth Modal */
+    .auth-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .auth-card {
+      background: white;
+      border-radius: 2rem;
+      padding: 2rem;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+    }
+    .auth-logo { text-align: center; margin-bottom: 1rem; }
+    .auth-logo i { font-size: 3.5rem; background: linear-gradient(135deg, #3b4f6b, #5b7aa3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .auth-logo h2 { font-size: 1.8rem; color: #1e2a47; margin-top: 0.3rem; }
+    .auth-logo p { font-size: 0.85rem; color: var(--muted); }
+    .auth-tabs { display: flex; gap: 1rem; margin: 1.5rem 0 1.2rem; border-bottom: 2px solid var(--border); }
+    .auth-tab { flex: 1; text-align: center; padding: 0.7rem; cursor: pointer; font-weight: 600; color: var(--muted); transition: 0.2s; }
+    .auth-tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); margin-bottom: -2px; }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .input-group {
+      position: relative;
+      margin-bottom: 1rem;
+    }
+    .input-group i.input-icon {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 1rem;
+      z-index: 2;
+    }
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 0.85rem 1rem 0.85rem 2.5rem;
+      border-radius: 1rem;
+      border: 1.5px solid var(--border);
+      font-size: 0.9rem;
+      background: white;
+      transition: all 0.2s;
+    }
+    .input-group input:focus, .input-group select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,79,107,0.1);
+    }
+    /* Error state */
+    .input-group.error input, .input-group.error select {
+      border-color: var(--red);
+      background: #fff5f5;
+    }
+    .input-group.error input:focus, .input-group.error select:focus {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(193,53,53,0.1);
+    }
+    .error-text {
+      color: var(--red);
+      font-size: 0.7rem;
+      margin-top: 0.3rem;
+      margin-left: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .error-text i {
+      font-size: 0.65rem;
+    }
+    .password-wrapper {
+      position: relative;
+    }
+    .password-wrapper input {
+      padding-right: 2.8rem;
+    }
+    .toggle-password {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 1.1rem;
+      z-index: 5;
+      transition: color 0.2s;
+    }
+    .toggle-password:hover { color: var(--primary); }
+    .password-reqs {
+      font-size: 0.7rem;
+      margin-top: -0.3rem;
+      margin-bottom: 1rem;
+      padding-left: 0.5rem;
+    }
+    .req-item { margin: 0.2rem 0; display: flex; align-items: center; gap: 0.4rem; }
+    .req-item.valid { color: var(--green); }
+    .req-item.invalid { color: var(--red); }
+    .req-item i { font-size: 0.65rem; width: 1rem; }
+    .btn-auth {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0.85rem;
+      border-radius: 2rem;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: 0.2s;
+    }
+    .btn-auth:hover {
+      background: var(--primary-light);
+      transform: translateY(-2px);
+    }
+    .info-message {
+      background: #eef2ff;
+      padding: 0.8rem;
+      border-radius: 1rem;
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: var(--primary);
+      text-align: center;
+    }
+    .general-error {
+      background: #fee2e2;
+      color: var(--red);
+      padding: 0.7rem;
+      border-radius: 0.8rem;
+      font-size: 0.75rem;
+      text-align: center;
+      margin-top: 0.8rem;
+    }
+    .success-message {
+      background: #dcfce7;
+      color: var(--green);
+      padding: 0.7rem;
+      border-radius: 0.8rem;
+      font-size: 0.75rem;
+      text-align: center;
+      margin-top: 0.8rem;
+    }
+    .hidden { display: none !important; }
+    /* Header */
+    .top-bar { background: #1e2f3e; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; color: white; }
+    .logo h2 { font-size: 1.3rem; display: flex; align-items: center; gap: 0.5rem; }
+    .user-info { display: flex; align-items: center; gap: 1rem; background: rgba(255,255,255,0.12); padding: 0.4rem 1rem; border-radius: 3rem; }
+    .role-badge { background: var(--amber); color: #1e2a47; padding: 0.2rem 0.6rem; border-radius: 2rem; font-size: 0.7rem; font-weight: 600; margin-left: 0.5rem; }
+    .logout-btn { background: none; border: 1px solid rgba(255,255,255,0.3); color: white; padding: 0.3rem 1rem; border-radius: 2rem; cursor: pointer; transition: 0.2s; }
+    .logout-btn:hover { background: var(--red); border-color: var(--red); }
+    /* Views */
+    .view { display: none; padding: 1.5rem 2rem 2rem; }
+    .view.active { display: block; }
+    .main-header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .main-header h1 { font-size: 1.8rem; color: #1e2a47; }
+    .main-header h1 i { color: var(--primary); margin-right: 0.5rem; }
+    .date-time-box { background: #f1f5f9; padding: 0.4rem 1rem; border-radius: 2rem; font-size: 0.8rem; font-weight: 500; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; }
+    .school-banner { background: linear-gradient(105deg, #f0f4fa, #ffffff); border-radius: 1.5rem; padding: 1.5rem 2rem; margin-bottom: 2rem; border: 1px solid var(--border); }
+    .school-banner-left h2 { font-size: 1.4rem; color: #1e2a47; margin-bottom: 0.3rem; }
+    .school-banner-left h2 i { color: var(--amber); margin-right: 0.5rem; }
+    .school-banner-left p { color: var(--muted); }
+    .stats-row-container { display: flex; gap: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+    .stat-card-large { background: white; border-radius: 1.2rem; padding: 1rem 2rem; text-align: center; flex: 1; min-width: 180px; border: 1px solid var(--border); transition: 0.2s; }
+    .stat-card-large:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .stat-card-large i { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+    .stat-card-large .stat-value { font-size: 2.2rem; font-weight: 800; color: #1e2a47; }
+    .stat-card-large .stat-label { font-size: 0.8rem; color: var(--muted); }
+    .admin-panel { background: #fefce8; border-radius: 1.2rem; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; border: 1px solid #fde68a; }
+    .admin-panel h4 { color: #854d0e; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.5rem; }
+    .flex-form { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: flex-end; }
+    .flex-form .field { flex: 1; min-width: 150px; }
+    .field label { font-size: 0.7rem; font-weight: 600; display: block; margin-bottom: 0.2rem; }
+    .field input, .field select { width: 100%; padding: 0.5rem; border-radius: 1rem; border: 1px solid var(--border); }
+    .btn-sm { padding: 0.5rem 1rem; border-radius: 2rem; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: 0.2s; }
+    .btn-sm:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-success { background: var(--green); color: white; }
+    .rooms-grid { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 0.5rem; }
+    .room-card { flex: 1; min-width: 240px; background: white; border-radius: 1.5rem; border: 1px solid var(--border); padding: 1.2rem; cursor: pointer; transition: all 0.2s; }
+    .room-card:hover { transform: translateY(-4px); border-color: var(--primary-light); box-shadow: 0 12px 20px -12px rgba(0,0,0,0.15); }
+    .room-card h3 { font-size: 1.4rem; margin-bottom: 0.2rem; color: #1e2a47; }
+    .room-card h3 i { color: var(--primary); margin-right: 0.5rem; }
+    .room-grade { font-size: 0.7rem; color: var(--muted); margin-bottom: 0.8rem; }
+    .room-stats { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+    .unmarked-badge { background: #f97316; color: white; padding: 0.2rem 0.7rem; border-radius: 2rem; font-size: 0.7rem; font-weight: bold; }
+    .delete-room-btn { background: none; border: none; color: var(--red); cursor: pointer; font-size: 0.7rem; margin-top: 0.5rem; transition: 0.2s; }
+    .delete-room-btn:hover { opacity: 0.7; }
+    .db-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+    .db-back { background: #f1f5f9; border: none; padding: 0.4rem 1rem; border-radius: 2rem; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .db-back:hover { background: #e2e8f0; }
+    .db-title { font-size: 1.6rem; font-weight: 700; color: #1e2a47; }
+    .stats-small-row { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .stat-small { background: #f8fafc; border-radius: 1rem; padding: 0.8rem 1.2rem; text-align: center; min-width: 90px; transition: 0.2s; }
+    .stat-small .num { font-size: 1.6rem; font-weight: 800; }
+    .stat-small i { font-size: 1.2rem; margin-bottom: 0.2rem; display: block; }
+    .progress-wrap { background: #f1f5f9; border-radius: 1rem; padding: 1rem; margin-bottom: 1.5rem; }
+    .progress-top { display: flex; justify-content: space-between; margin-bottom: 0.5rem; font-weight: 600; }
+    .progress-bar { background: #e2e8f0; border-radius: 1rem; height: 10px; overflow: hidden; }
+    .progress-fill { background: var(--green); width: 0%; height: 100%; transition: width 0.3s; }
+    .students-table { background: white; border-radius: 1.2rem; border: 1px solid var(--border); overflow-x: auto; }
+    .student-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 500px; }
+    .student-table th { background: #f8fafc; padding: 1rem; text-align: left; font-weight: 600; color: #1e2a47; border-bottom: 2px solid var(--border); }
+    .student-table td { padding: 0.85rem 1rem; border-bottom: 1px solid #f0f4fa; vertical-align: middle; }
+    .student-table tr:hover { background: #fafcff; }
+    .status-select { padding: 0.45rem 1rem; border-radius: 2rem; border: 1.5px solid #e2e8f0; font-weight: 500; background: white; cursor: pointer; font-size: 0.85rem; }
+    .status-present { background: #dcfce7; color: #166534; border-color: #86efac; }
+    .status-late { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .status-absent { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+    .status-unmarked { background: #fff3e3; color: #c2410c; border-color: #fed7aa; }
+    .action-buttons { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .action-btn { padding: 0.35rem 0.8rem; border-radius: 1.5rem; border: none; cursor: pointer; font-weight: 600; font-size: 0.75rem; transition: 0.2s; }
+    .action-btn:hover { transform: scale(1.05); }
+    .action-present { background: #10b981; color: white; }
+    .action-late { background: #f59e0b; color: white; }
+    .action-absent { background: #ef4444; color: white; }
+    .action-edit { background: #3b82f6; color: white; }
+    .action-delete { background: #ef4444; color: white; }
+    .save-list-btn { background: var(--green); color: white; border: none; padding: 0.8rem 2rem; border-radius: 2rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 0.6rem; transition: 0.2s; }
+    .save-list-btn:hover { background: #1f6e43; transform: translateY(-2px); }
+    .footer-note { text-align: center; font-size: 0.7rem; color: var(--muted); padding: 1rem 2rem; border-top: 1px solid var(--border); }
+    .table-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; padding: 1rem 1.2rem; border-bottom: 1px solid var(--border); background: #fafcff; }
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1100;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 1.5rem;
+      padding: 1.8rem;
+      width: 400px;
+      max-width: 90%;
+    }
+    .modal-content h3 { margin-bottom: 1.2rem; color: #1e2a47; display: flex; align-items: center; gap: 0.5rem; }
+    .modal-content input, .modal-content select { width: 100%; padding: 0.7rem; border-radius: 1rem; border: 1.5px solid var(--border); margin-bottom: 1rem; font-size: 0.9rem; }
+    .modal-buttons { display: flex; gap: 1rem; margin-top: 1rem; }
+    .modal-buttons button { flex: 1; padding: 0.6rem; border-radius: 2rem; border: none; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .modal-buttons button:first-child { background: var(--primary); color: white; }
+    .modal-buttons button:last-child { background: #f1f5f9; color: var(--muted); }

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AttendStudent | Smart Attendance System</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="top-bar">
+    <div class="logo"><h2><i class="fas fa-chalkboard-user"></i> AttendStudent</h2></div>
+    <div class="user-info"><span id="userNameTop"></span><button id="logoutBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button></div>
+  </div>
+
+  <div id="view-rooms" class="view active">
+    <div class="main-header">
+      <div><h1><i class="fas fa-door-open"></i> Classrooms</h1><p>Select a room to take attendance</p></div>
+      <div class="date-time-box"><i class="fas fa-calendar-alt"></i> <span id="currentDateTime"></span></div>
+    </div>
+    <div class="content">
+      <div class="school-banner"><div class="school-banner-left"><h2><i class="fas fa-sun"></i> Good morning! Ready to take attendance?</h2><p>All classrooms are listed below. Click to open and mark students.</p></div></div>
+      <div class="stats-row-container"><div class="stat-card-large"><i class="fas fa-door-open"></i><div class="stat-value" id="totalRooms">0</div><div class="stat-label">Total Rooms</div></div><div class="stat-card-large"><i class="fas fa-user-graduate"></i><div class="stat-value" id="totalStudents">0</div><div class="stat-label">Total Students</div></div></div>
+      <div id="adminPanel" class="admin-panel hidden"><h4><i class="fas fa-user-shield"></i> Admin Controls</h4>
+        <div class="flex-form"><div class="field"><label>New Class Name</label><input type="text" id="newClassName" placeholder="e.g., Room 5"></div><div class="field"><label>Grade</label><input type="text" id="newClassGrade" placeholder="GRADE 5"></div><button id="createClassBtn" class="btn-sm btn-primary"><i class="fas fa-plus"></i> Create Class</button></div>
+        <div class="flex-form" style="margin-top: 0.8rem;"><div class="field"><label>Select Class</label><select id="adminClassSelect"><option value="">-- Select --</option></select></div><div class="field"><label>Student Name</label><input type="text" id="newStudentName" placeholder="Full name"></div><div class="field"><label>Sex</label><select id="newStudentSex"><option>Male</option><option>Female</option></select></div><button id="addStudentBtn" class="btn-sm btn-success"><i class="fas fa-user-plus"></i> Add Student</button></div>
+      </div>
+      <div class="rooms-grid" id="roomsGrid"></div>
+    </div>
+  </div>
+
+  <div id="view-dashboard" class="view">
+    <div class="db-header"><div><button class="db-back" id="backToRoomsBtn"><i class="fas fa-arrow-left"></i> All Rooms</button><div class="db-title"><i class="fas fa-users"></i> <span id="dbTitle"></span></div><div class="db-subtitle" id="dbSubtitle"></div></div><button id="deleteRoomBtn" class="btn-sm hidden" style="background:#fee2e2; color:var(--red); border:none;"><i class="fas fa-trash-alt"></i> Delete Room</button></div>
+    <div class="content">
+      <div class="stats-small-row" id="statsSmallRow"></div>
+      <div class="progress-wrap"><div class="progress-top"><span><i class="fas fa-chart-line"></i> Attendance Progress</span><span id="progressPct">0%</span></div><div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div></div>
+      <div class="students-table"><div class="table-toolbar"><h3><i class="fas fa-list"></i> Student List</h3><button id="addStudentToRoomBtn" class="btn-sm btn-primary hidden"><i class="fas fa-user-plus"></i> Add Student</button></div><div id="studentListContainer"></div></div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 1.5rem;"><button id="saveAttendanceBtn" class="save-list-btn"><i class="fas fa-save"></i> Save List</button></div>
+      <div id="saveFeedback" style="margin-top: 0.5rem; text-align: right; font-size: 0.8rem;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="addStudentModal" class="modal-overlay hidden">
+  <div class="modal-content"><h3><i class="fas fa-user-plus"></i> Add New Student</h3><input type="number" id="newStudentId" placeholder="Student ID"><input type="text" id="newStudentNameModal" placeholder="Full Name"><select id="newStudentSexModal"><option value="Male">Male</option><option value="Female">Female</option></select><div class="modal-buttons"><button id="confirmAddStudentBtn">Add</button><button id="cancelAddStudentBtn">Cancel</button></div></div>
+</div>
+
+<div id="editStudentModal" class="modal-overlay hidden">
+  <div class="modal-content"><h3><i class="fas fa-user-edit"></i> Edit Student</h3><input type="text" id="editStudentName" placeholder="Full Name"><select id="editStudentSex"><option value="Male">Male</option><option value="Female">Female</option></select><div class="modal-buttons"><button id="confirmEditStudentBtn">Save Changes</button><button id="cancelEditStudentBtn">Cancel</button></div></div>
+</div>
+
+<div id="authModal" class="auth-overlay">
+  <div class="auth-card">
+    <div class="auth-logo"><i class="fas fa-chalkboard-user"></i><h2>AttendStudent</h2><p>Role-Based Attendance System</p></div>
+    <div class="auth-tabs"><div class="auth-tab active" data-tab="login">Login</div><div class="auth-tab" data-tab="register">Register</div></div>
+    
+    <!-- Login Form with Role Selector -->
+    <div id="loginForm" class="auth-form active">
+      <div class="input-group" id="loginEmailGroup">
+        <i class="fas fa-envelope input-icon"></i>
+        <input type="email" id="loginEmail" placeholder="Email address">
+        <div class="error-text hidden" id="loginEmailError"><i class="fas fa-exclamation-circle"></i> Please enter your email address</div>
+      </div>
+      <div class="input-group" id="loginRoleGroup">
+        <i class="fas fa-briefcase input-icon"></i>
+        <select id="loginRole">
+          <option value="teacher">Teacher</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="input-group" id="loginPasswordGroup">
+        <i class="fas fa-lock input-icon"></i>
+        <div class="password-wrapper">
+          <input type="password" id="loginPassword" placeholder="Password">
+          <button type="button" class="toggle-password" data-target="loginPassword"><i class="fas fa-eye-slash"></i></button>
+        </div>
+        <div class="error-text hidden" id="loginPasswordError"><i class="fas fa-exclamation-circle"></i> Please enter your password</div>
+      </div>
+      <button id="doLoginBtn" class="btn-auth">Login</button>
+      <div id="loginGeneralError" class="general-error hidden"></div>
+    </div>
+    
+    <!-- Register Form -->
+    <div id="registerForm" class="auth-form">
+      <div class="input-group" id="regNameGroup">
+        <i class="fas fa-user input-icon"></i>
+        <input type="text" id="regName" placeholder="Full Name">
+        <div class="error-text hidden" id="regNameError"><i class="fas fa-exclamation-circle"></i> Please enter your full name</div>
+      </div>
+      <div class="input-group" id="regEmailGroup">
+        <i class="fas fa-envelope input-icon"></i>
+        <input type="email" id="regEmail" placeholder="Email address">
+        <div class="error-text hidden" id="regEmailError"><i class="fas fa-exclamation-circle"></i> Please enter your email address</div>
+      </div>
+      <div class="input-group" id="regPasswordGroup">
+        <i class="fas fa-key input-icon"></i>
+        <div class="password-wrapper">
+          <input type="password" id="regPassword" placeholder="Password">
+          <button type="button" class="toggle-password" data-target="regPassword"><i class="fas fa-eye-slash"></i></button>
+        </div>
+        <div class="error-text hidden" id="regPasswordError"><i class="fas fa-exclamation-circle"></i> Please enter a password</div>
+      </div>
+      <div class="password-reqs" id="passwordReqs">
+        <div class="req-item" id="reqLength"><i class="fas fa-circle"></i> At least 8 characters</div>
+        <div class="req-item" id="reqUpper"><i class="fas fa-circle"></i> One uppercase letter</div>
+        <div class="req-item" id="reqNumber"><i class="fas fa-circle"></i> One number</div>
+        <div class="req-item" id="reqSymbol"><i class="fas fa-circle"></i> One symbol (!@#$%^&*)</div>
+      </div>
+      <div class="input-group" id="regRoleGroup">
+        <i class="fas fa-briefcase input-icon"></i>
+        <select id="regRole"><option value="teacher">Teacher</option><option value="admin">Admin</option></select>
+      </div>
+      <button id="doRegisterBtn" class="btn-auth">Create Account</button>
+      <div id="registerGeneralError" class="general-error hidden"></div>
+      <div id="registerSuccess" class="success-message hidden"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let classrooms = [], currentUser = null, activeRoom = null, workingStudents = [];
+  let editStudentIndex = null;
+  const STORAGE_CLASSES = "attendflow_classes", STORAGE_USERS = "attendflow_users";
+
+  function updateDateTime() {
+    const now = new Date();
+    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+    document.getElementById("currentDateTime").innerText = now.toLocaleDateString('en-US', options);
+  }
+  updateDateTime();
+  setInterval(updateDateTime, 1000);
+
+  function saveClasses() { localStorage.setItem(STORAGE_CLASSES, JSON.stringify(classrooms)); }
+  function loadClasses() {
+    const raw = localStorage.getItem(STORAGE_CLASSES);
+    if(raw) { classrooms = JSON.parse(raw); }
+    if(!classrooms || !classrooms.length) {
+      classrooms = [
+        { id: 1, name: "Room 2", grade: "GRADE 2", students: [{ id: 101, name: "Emma Wilson", sex: "Female", status: "unmarked" },{ id: 102, name: "Liam Anderson", sex: "Male", status: "unmarked" },{ id: 103, name: "Sophia Martinez", sex: "Female", status: "unmarked" }]},
+        { id: 2, name: "Room 3", grade: "GRADE 3", students: [{ id: 201, name: "Noah Brown", sex: "Male", status: "unmarked" },{ id: 202, name: "Mia Garcia", sex: "Female", status: "unmarked" },{ id: 203, name: "Oliver Davis", sex: "Male", status: "unmarked" },{ id: 204, name: "Isabella Rodriguez", sex: "Female", status: "unmarked" },{ id: 205, name: "James Lee", sex: "Male", status: "unmarked" }]},
+        { id: 3, name: "Room 4", grade: "GRADE 4", students: [{ id: 301, name: "Amelia Hernandez", sex: "Female", status: "unmarked" },{ id: 302, name: "Lucas Walker", sex: "Male", status: "unmarked" },{ id: 303, name: "Ava King", sex: "Female", status: "unmarked" }]}
+      ];
+      saveClasses();
+    }
+  }
+  function loadUsers() { const raw = localStorage.getItem(STORAGE_USERS); return raw ? JSON.parse(raw) : []; }
+  function saveUsers(users) { localStorage.setItem(STORAGE_USERS, JSON.stringify(users)); }
+  function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+
+  function validatePassword(pwd) {
+    return { len: pwd.length>=8, upper: /[A-Z]/.test(pwd), num: /[0-9]/.test(pwd), sym: /[!@#$%^&*]/.test(pwd) };
+  }
+  function updateReqs(pwd) {
+    const v = validatePassword(pwd);
+    document.getElementById("reqLength").className = `req-item ${v.len ? 'valid' : 'invalid'}`;
+    document.getElementById("reqUpper").className = `req-item ${v.upper ? 'valid' : 'invalid'}`;
+    document.getElementById("reqNumber").className = `req-item ${v.num ? 'valid' : 'invalid'}`;
+    document.getElementById("reqSymbol").className = `req-item ${v.sym ? 'valid' : 'invalid'}`;
+  }
+
+  function updateTotalStats() { document.getElementById("totalRooms").innerText = classrooms.length; document.getElementById("totalStudents").innerText = classrooms.reduce((sum, r) => sum + (r.students?.length || 0), 0); }
+
+  function updateUIByRole() {
+    const isAdmin = currentUser?.role === 'admin';
+    document.getElementById("adminPanel")?.classList.toggle("hidden", !isAdmin);
+    document.getElementById("addStudentToRoomBtn")?.classList.toggle("hidden", !isAdmin);
+    document.getElementById("deleteRoomBtn")?.classList.toggle("hidden", !isAdmin);
+  }
+
+  function renderRooms() {
+    const container = document.getElementById("roomsGrid");
+    if(!container) return;
+    updateTotalStats();
+    const isAdmin = currentUser?.role === 'admin';
+    let html = '';
+    classrooms.forEach(room => { 
+      const unmarked = room.students.filter(s => s.status === "unmarked").length; 
+      html += `<div class="room-card" data-room-id="${room.id}"><h3><i class="fas fa-door-open"></i> ${escapeHtml(room.name)}</h3><div class="room-grade">${escapeHtml(room.grade)}</div><div class="room-stats"><span><i class="fas fa-user-graduate"></i> ${room.students.length} Students</span><span class="unmarked-badge"><i class="fas fa-flag-checkered"></i> ${unmarked} UNMARKED</span></div>${isAdmin ? `<button class="delete-room-btn" data-id="${room.id}"><i class="fas fa-trash-alt"></i> Delete</button>` : ''}</div>`; 
+    });
+    container.innerHTML = html || '<p style="padding:2rem; text-align:center;">No classrooms. Admin can create.</p>';
+    document.querySelectorAll('.room-card').forEach(card => { card.addEventListener('click', (e) => { if(!e.target.classList.contains('delete-room-btn')) openRoom(parseInt(card.dataset.roomId)); }); });
+    document.querySelectorAll('.delete-room-btn').forEach(btn => { btn.addEventListener('click', (e) => { e.stopPropagation(); if(confirm("Delete this classroom?")) { classrooms = classrooms.filter(r => r.id !== parseInt(btn.dataset.id)); saveClasses(); renderRooms(); if(activeRoom?.id === parseInt(btn.dataset.id)) goRoomsView(); } }); });
+    if(isAdmin) { const select = document.getElementById("adminClassSelect"); if(select) select.innerHTML = '<option value="">-- Select --</option>' + classrooms.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join(''); }
+  }
+
+  function openRoom(roomId) {
+    activeRoom = classrooms.find(r => r.id === roomId);
+    if(!activeRoom) return;
+    workingStudents = activeRoom.students.map(s => ({ ...s }));
+    document.getElementById("view-rooms").classList.remove("active");
+    document.getElementById("view-dashboard").classList.add("active");
+    document.getElementById("dbTitle").innerHTML = `${escapeHtml(activeRoom.name)} <span style="font-size:0.8rem; background:#eef2ff; padding:0.2rem 0.7rem; border-radius:2rem;">${escapeHtml(activeRoom.grade)}</span>`;
+    document.getElementById("dbSubtitle").innerHTML = `${activeRoom.students.length} students enrolled`;
+    renderDashboardStats();
+    renderStudentTable();
+    updateUIByRole();
+  }
+
+  function renderDashboardStats() {
+    if(!workingStudents) return;
+    const total = workingStudents.length, present = workingStudents.filter(s => s.status === "present").length, late = workingStudents.filter(s => s.status === "late").length, absent = workingStudents.filter(s => s.status === "absent").length, unmarked = workingStudents.filter(s => s.status === "unmarked").length;
+    const progress = total ? Math.round(((present + late + absent) / total) * 100) : 0;
+    document.getElementById("progressPct").innerText = `${progress}%`;
+    document.getElementById("progressFill").style.width = `${progress}%`;
+    document.getElementById("statsSmallRow").innerHTML = `<div class="stat-small"><i class="fas fa-check-circle" style="color:#10b981;"></i><div class="num">${present}</div><div>Present</div></div><div class="stat-small"><i class="fas fa-clock" style="color:#f59e0b;"></i><div class="num">${late}</div><div>Late</div></div><div class="stat-small"><i class="fas fa-times-circle" style="color:#ef4444;"></i><div class="num">${absent}</div><div>Absent</div></div><div class="stat-small"><i class="fas fa-question-circle" style="color:#f97316;"></i><div class="num">${unmarked}</div><div>Unmarked</div></div><div class="stat-small"><i class="fas fa-users"></i><div class="num">${total}</div><div>Total</div></div>`;
+  }
+
+  function showEditStudentModal(idx) {
+    editStudentIndex = idx;
+    const student = workingStudents[idx];
+    document.getElementById("editStudentName").value = student.name;
+    document.getElementById("editStudentSex").value = student.sex;
+    document.getElementById("editStudentModal").classList.remove("hidden");
+  }
+  function hideEditStudentModal() { document.getElementById("editStudentModal").classList.add("hidden"); editStudentIndex = null; }
+  function confirmEditStudent() {
+    if (editStudentIndex !== null && workingStudents[editStudentIndex]) {
+      const newName = document.getElementById("editStudentName").value.trim();
+      if (newName) {
+        workingStudents[editStudentIndex].name = newName;
+        workingStudents[editStudentIndex].sex = document.getElementById("editStudentSex").value;
+        renderStudentTable();
+        renderDashboardStats();
+      }
+      hideEditStudentModal();
+    }
+  }
+
+  function renderStudentTable() {
+    const container = document.getElementById("studentListContainer");
+    if (!container) return;
+    const isAdmin = currentUser?.role === 'admin';
+    let html = `<table class="student-table"><thead><tr><th>ID</th><th>Name</th><th>Sex</th><th>Status</th><th>Actions</th></tr></thead><tbody>`;
+    workingStudents.forEach((student, idx) => {
+      let statusClass = student.status === 'present' ? 'status-present' : (student.status === 'late' ? 'status-late' : (student.status === 'absent' ? 'status-absent' : 'status-unmarked'));
+      html += `<tr><td>${student.id}</td><td><strong>${escapeHtml(student.name)}</strong></td><td>${escapeHtml(student.sex)}</td><td><select class="status-select ${statusClass}" data-idx="${idx}"><option value="present" ${student.status === 'present' ? 'selected' : ''}>Present</option><option value="late" ${student.status === 'late' ? 'selected' : ''}>Late</option><option value="absent" ${student.status === 'absent' ? 'selected' : ''}>Absent</option><option value="unmarked" ${student.status === 'unmarked' ? 'selected' : ''}>Unmarked</option></select></td><td class="action-buttons"><button class="action-btn action-present" data-idx="${idx}" data-status="present">P</button><button class="action-btn action-late" data-idx="${idx}" data-status="late">L</button><button class="action-btn action-absent" data-idx="${idx}" data-status="absent">A</button>${isAdmin ? `<button class="action-btn action-edit" data-idx="${idx}"><i class="fas fa-edit"></i></button><button class="action-btn action-delete" data-idx="${idx}"><i class="fas fa-trash"></i></button>` : ''}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+    container.innerHTML = html;
+    
+    document.querySelectorAll('.status-select').forEach(sel => { sel.addEventListener('change', (e) => { const idx = parseInt(sel.dataset.idx); if(workingStudents[idx]) { workingStudents[idx].status = sel.value; renderDashboardStats(); renderStudentTable(); } }); });
+    document.querySelectorAll('.action-btn[data-status]').forEach(btn => { btn.addEventListener('click', () => { const idx = parseInt(btn.dataset.idx); const status = btn.dataset.status; if(workingStudents[idx]) { workingStudents[idx].status = status; renderDashboardStats(); renderStudentTable(); } }); });
+    if(isAdmin) {
+      document.querySelectorAll('.action-edit').forEach(btn => { btn.addEventListener('click', () => { showEditStudentModal(parseInt(btn.dataset.idx)); }); });
+      document.querySelectorAll('.action-delete').forEach(btn => { btn.addEventListener('click', () => { const idx = parseInt(btn.dataset.idx); if(confirm("Delete this student?")) { workingStudents.splice(idx, 1); renderStudentTable(); renderDashboardStats(); } }); });
+    }
+  }
+
+  function showAddStudentModal() { document.getElementById("addStudentModal").classList.remove("hidden"); }
+  function hideAddStudentModal() { document.getElementById("addStudentModal").classList.add("hidden"); }
+  function confirmAddStudent() {
+    const id = document.getElementById("newStudentId").value.trim(), name = document.getElementById("newStudentNameModal").value.trim(), sex = document.getElementById("newStudentSexModal").value;
+    if(!id || !name) { alert("Please enter ID and Name"); return; }
+    if(workingStudents.some(s => s.id === parseInt(id))) { alert("ID already exists"); return; }
+    workingStudents.push({ id: parseInt(id), name: name, sex: sex, status: "unmarked" });
+    renderStudentTable(); renderDashboardStats(); hideAddStudentModal();
+  }
+  function saveAttendance() { if(activeRoom && workingStudents) { activeRoom.students = workingStudents.map(s => ({ ...s })); saveClasses(); document.getElementById("saveFeedback").innerHTML = '<span style="color: var(--green);"><i class="fas fa-check-circle"></i> Attendance saved!</span>'; setTimeout(() => document.getElementById("saveFeedback").innerHTML = '', 2000); renderRooms(); } }
+  function goRoomsView() { document.getElementById("view-dashboard").classList.remove("active"); document.getElementById("view-rooms").classList.add("active"); activeRoom = null; renderRooms(); updateUIByRole(); }
+  function createClass() { if(currentUser?.role !== 'admin') return alert("Only admins can create classes"); const name = document.getElementById("newClassName").value.trim(); if(!name) return alert("Enter class name"); classrooms.push({ id: Date.now(), name: name, grade: document.getElementById("newClassGrade").value.trim() || "NEW CLASS", students: [] }); saveClasses(); renderRooms(); document.getElementById("newClassName").value = ""; document.getElementById("newClassGrade").value = ""; }
+  function addStudentByAdmin() { if(currentUser?.role !== 'admin') return alert("Only admins can add students"); const classId = parseInt(document.getElementById("adminClassSelect").value), name = document.getElementById("newStudentName").value.trim(); if(!classId || !name) return alert("Select class and enter name"); const cls = classrooms.find(c => c.id === classId); if(cls) { cls.students.push({ id: Date.now(), name: name, sex: document.getElementById("newStudentSex").value, status: "unmarked" }); saveClasses(); renderRooms(); document.getElementById("newStudentName").value = ""; } }
+
+  // LOGIN WITH ROLE SELECTOR AND VALIDATION
+  function clearLoginErrors() {
+    document.getElementById("loginEmailGroup").classList.remove("error");
+    document.getElementById("loginPasswordGroup").classList.remove("error");
+    document.getElementById("loginEmailError").classList.add("hidden");
+    document.getElementById("loginPasswordError").classList.add("hidden");
+    document.getElementById("loginGeneralError").classList.add("hidden");
+  }
+
+  document.getElementById("doLoginBtn").addEventListener("click", () => {
+    const email = document.getElementById("loginEmail").value.trim();
+    const pwd = document.getElementById("loginPassword").value;
+    const selectedRole = document.getElementById("loginRole").value;
+    let hasError = false;
+    clearLoginErrors();
+
+    if (!email) {
+      document.getElementById("loginEmailGroup").classList.add("error");
+      document.getElementById("loginEmailError").classList.remove("hidden");
+      hasError = true;
+    }
+    if (!pwd) {
+      document.getElementById("loginPasswordGroup").classList.add("error");
+      document.getElementById("loginPasswordError").classList.remove("hidden");
+      hasError = true;
+    }
+    if (hasError) return;
+
+    const users = loadUsers();
+    const user = users.find(u => u.email === email && u.password === pwd && u.role === selectedRole);
+    if (user) {
+      currentUser = user;
+      sessionStorage.setItem("attendflow_user", JSON.stringify(user));
+      document.getElementById("authModal").classList.add("hidden");
+      document.getElementById("userNameTop").innerHTML = `${user.name} <span class="role-badge">${user.role === 'admin' ? 'Admin' : 'Teacher'}</span>`;
+      updateUIByRole();
+      renderRooms();
+    } else {
+      document.getElementById("loginGeneralError").innerHTML = '<i class="fas fa-exclamation-circle"></i> Invalid email, password, or role. Please check your credentials.';
+      document.getElementById("loginGeneralError").classList.remove("hidden");
+    }
+  });
+
+  document.getElementById("loginEmail").addEventListener("input", () => {
+    document.getElementById("loginEmailGroup").classList.remove("error");
+    document.getElementById("loginEmailError").classList.add("hidden");
+  });
+  document.getElementById("loginPassword").addEventListener("input", () => {
+    document.getElementById("loginPasswordGroup").classList.remove("error");
+    document.getElementById("loginPasswordError").classList.add("hidden");
+  });
+
+  // REGISTER WITH VALIDATION
+  function clearRegisterErrors() {
+    document.getElementById("regNameGroup").classList.remove("error");
+    document.getElementById("regEmailGroup").classList.remove("error");
+    document.getElementById("regPasswordGroup").classList.remove("error");
+    document.getElementById("regNameError").classList.add("hidden");
+    document.getElementById("regEmailError").classList.add("hidden");
+    document.getElementById("regPasswordError").classList.add("hidden");
+    document.getElementById("registerGeneralError").classList.add("hidden");
+  }
+
+  document.getElementById("doRegisterBtn").addEventListener("click", () => {
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const pwd = document.getElementById("regPassword").value;
+    const role = document.getElementById("regRole").value;
+    let hasError = false;
+    clearRegisterErrors();
+
+    if (!name) {
+      document.getElementById("regNameGroup").classList.add("error");
+      document.getElementById("regNameError").classList.remove("hidden");
+      hasError = true;
+    }
+    if (!email) {
+      document.getElementById("regEmailGroup").classList.add("error");
+      document.getElementById("regEmailError").classList.remove("hidden");
+      hasError = true;
+    }
+    if (!pwd) {
+      document.getElementById("regPasswordGroup").classList.add("error");
+      document.getElementById("regPasswordError").classList.remove("hidden");
+      hasError = true;
+    }
+    if (hasError) return;
+
+    const v = validatePassword(pwd);
+    if (!v.len || !v.upper || !v.num || !v.sym) {
+      document.getElementById("registerGeneralError").innerHTML = '<i class="fas fa-exclamation-circle"></i> Password must have 8+ characters, uppercase, number, and symbol (!@#$%^&*)';
+      document.getElementById("registerGeneralError").classList.remove("hidden");
+      document.getElementById("regPasswordGroup").classList.add("error");
+      return;
+    }
+
+    const users = loadUsers();
+    if (users.find(u => u.email === email)) {
+      document.getElementById("registerGeneralError").innerHTML = '<i class="fas fa-exclamation-circle"></i> Email already exists. Please login.';
+      document.getElementById("registerGeneralError").classList.remove("hidden");
+      document.getElementById("regEmailGroup").classList.add("error");
+      return;
+    }
+
+    users.push({ id: users.length + 1, name, email, password: pwd, role });
+    saveUsers(users);
+    document.getElementById("registerSuccess").innerHTML = '<i class="fas fa-check-circle"></i> Account created successfully! Please login.';
+    document.getElementById("registerSuccess").classList.remove("hidden");
+    setTimeout(() => {
+      document.querySelector(".auth-tab[data-tab='login']").click();
+      document.getElementById("registerSuccess").classList.add("hidden");
+    }, 1500);
+  });
+
+  document.getElementById("regName").addEventListener("input", () => {
+    document.getElementById("regNameGroup").classList.remove("error");
+    document.getElementById("regNameError").classList.add("hidden");
+  });
+  document.getElementById("regEmail").addEventListener("input", () => {
+    document.getElementById("regEmailGroup").classList.remove("error");
+    document.getElementById("regEmailError").classList.add("hidden");
+  });
+  document.getElementById("regPassword").addEventListener("input", (e) => {
+    document.getElementById("regPasswordGroup").classList.remove("error");
+    document.getElementById("regPasswordError").classList.add("hidden");
+    updateReqs(e.target.value);
+  });
+
+  document.querySelectorAll(".toggle-password").forEach(btn => { btn.addEventListener("click", function() { const input = document.getElementById(this.dataset.target); if(input) { input.type = input.type === "password" ? "text" : "password"; const icon = this.querySelector("i"); if(icon) icon.classList.toggle("fa-eye"); } }); });
+  document.querySelectorAll(".auth-tab").forEach(tab => { tab.addEventListener("click", () => { document.querySelectorAll(".auth-tab").forEach(t => t.classList.remove("active")); tab.classList.add("active"); document.getElementById(tab.dataset.tab === "login" ? "loginForm" : "registerForm").classList.add("active"); document.getElementById(tab.dataset.tab === "login" ? "registerForm" : "loginForm").classList.remove("active"); clearLoginErrors(); clearRegisterErrors(); }); });
+  document.getElementById("logoutBtn").addEventListener("click", () => { sessionStorage.removeItem("attendflow_user"); currentUser = null; document.getElementById("authModal").classList.remove("hidden"); goRoomsView(); });
+  document.getElementById("backToRoomsBtn").addEventListener("click", goRoomsView);
+  document.getElementById("saveAttendanceBtn").addEventListener("click", saveAttendance);
+  document.getElementById("addStudentToRoomBtn").addEventListener("click", showAddStudentModal);
+  document.getElementById("confirmAddStudentBtn").addEventListener("click", confirmAddStudent);
+  document.getElementById("cancelAddStudentBtn").addEventListener("click", hideAddStudentModal);
+  document.getElementById("confirmEditStudentBtn").addEventListener("click", confirmEditStudent);
+  document.getElementById("cancelEditStudentBtn").addEventListener("click", hideEditStudentModal);
+  document.getElementById("deleteRoomBtn").addEventListener("click", () => { if(currentUser?.role === 'admin' && activeRoom && confirm(`Delete "${activeRoom.name}"?`)) { classrooms = classrooms.filter(r => r.id !== activeRoom.id); saveClasses(); goRoomsView(); } });
+  document.getElementById("createClassBtn").addEventListener("click", createClass);
+  document.getElementById("addStudentBtn").addEventListener("click", addStudentByAdmin);
+
+  function checkAuth() {
+    const session = sessionStorage.getItem("attendflow_user");
+    if(session) {
+      currentUser = JSON.parse(session);
+      document.getElementById("authModal").classList.add("hidden");
+      document.getElementById("userNameTop").innerHTML = `${currentUser.name} <span class="role-badge">${currentUser.role === 'admin' ? 'Admin' : 'Teacher'}</span>`;
+      updateUIByRole();
+      renderRooms();
+    } else {
+      document.getElementById("authModal").classList.remove("hidden");
+    }
+  }
+  loadClasses(); checkAuth();
+</script>
+</body>
+</html>
